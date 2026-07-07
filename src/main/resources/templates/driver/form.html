@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Driver Form</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4" th:text="${form.id} != null ? 'Edit Driver' : 'Add Driver'"></h2>
+
+    <form th:action="${form.id} != null ? @{/drivers/{id}/update(id=${form.id})} : @{/drivers}"
+          th:object="${form}" method="post" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm" style="max-width: 720px;">
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Name</label>
+                <input type="text" th:field="*{name}" class="form-control"
+                       th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" th:field="*{phone}" class="form-control"
+                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">Address</label>
+                <input type="text" th:field="*{address}" class="form-control"/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">License Number</label>
+                <input type="text" th:field="*{licenseNumber}" class="form-control"
+                       th:classappend="${#fields.hasErrors('licenseNumber')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">License Expiry</label>
+                <input type="date" th:field="*{licenseExpiry}" class="form-control"/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Aadhaar Number</label>
+                <input type="text" th:field="*{aadhaarNumber}" maxlength="12" class="form-control"
+                       th:classappend="${#fields.hasErrors('aadhaarNumber')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('aadhaarNumber')}" th:errors="*{aadhaarNumber}"></div>
+                <div class="form-text">Stored securely; shown masked everywhere in the UI.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Joining Date</label>
+                <input type="date" th:field="*{joiningDate}" class="form-control"/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Photo</label>
+                <input type="file" th:field="*{photo}" class="form-control" accept="image/*"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Status</label>
+                <select th:field="*{status}" class="form-select">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Emergency Contact Name</label>
+                <input type="text" th:field="*{emergencyContactName}" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Emergency Contact Phone</label>
+                <input type="text" th:field="*{emergencyContactPhone}" class="form-control"
+                       th:classappend="${#fields.hasErrors('emergencyContactPhone')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('emergencyContactPhone')}" th:errors="*{emergencyContactPhone}"></div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a th:href="@{/drivers}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

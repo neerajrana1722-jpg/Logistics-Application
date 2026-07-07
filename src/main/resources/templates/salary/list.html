@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Salary Settlements</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Salary Settlements</h2>
+        <div>
+            <a th:href="@{/salary/export}" class="btn btn-outline-success">Export Excel</a>
+            <a th:href="@{/salary/settlements/new}" class="btn btn-primary">+ Generate Settlement</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <table class="table table-striped table-hover bg-white">
+        <thead>
+        <tr>
+            <th>Driver</th>
+            <th>Period</th>
+            <th>Base</th>
+            <th>Bhatta</th>
+            <th>Advances</th>
+            <th>Net Payable</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${settlements}">
+            <td><a th:href="@{/salary/drivers/{id}(id=${s.driver.id})}" th:text="${s.driver.name}"></a></td>
+            <td th:text="${s.periodMonth} + '/' + ${s.periodYear}"></td>
+            <td th:text="${s.baseAmount}"></td>
+            <td th:text="${s.bhattaAmount}"></td>
+            <td th:text="${s.advancesDeducted}"></td>
+            <td th:text="${s.netPayable}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${s.status.name() == 'DRAFT'} ? 'text-bg-secondary' : (${s.status.name() == 'FINALIZED'} ? 'text-bg-warning' : 'text-bg-success')"
+                      th:text="${s.status}"></span>
+            </td>
+            <td><a th:href="@{/salary/settlements/{id}(id=${s.id})}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(settlements)}">
+            <td colspan="8" class="text-center text-muted">No settlements generated yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

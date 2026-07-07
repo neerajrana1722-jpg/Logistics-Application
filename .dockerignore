@@ -1,0 +1,11 @@
+target/
+uploads/
+*.log
+.git/
+.gitignore
+.idea/
+*.iml
+.DS_Store
+docker-compose*.yml
+nginx/
+README.md

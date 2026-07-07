@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Trips</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Trips</h2>
+        <div>
+            <a th:href="@{/trips/register}" class="btn btn-outline-secondary">Daily Register</a>
+            <a sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/trips/new}" class="btn btn-primary">+ New Trip</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <table class="table table-striped table-hover bg-white">
+        <thead>
+        <tr>
+            <th>LR No.</th>
+            <th>Date</th>
+            <th>Vehicle</th>
+            <th>Driver</th>
+            <th>Route</th>
+            <th>Freight</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${trips}">
+            <td th:text="${t.lrNumber}"></td>
+            <td th:text="${t.tripDate}"></td>
+            <td th:text="${t.vehicle.registrationNumber}"></td>
+            <td th:text="${t.driver.name}"></td>
+            <td th:text="${t.source + ' -> ' + t.destination}"></td>
+            <td th:text="${t.freightAmount}"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${t.status.name() == 'PLANNED'} ? 'text-bg-secondary' : (${t.status.name() == 'IN_TRANSIT'} ? 'text-bg-info' : (${t.status.name() == 'DELIVERED'} ? 'text-bg-primary' : (${t.status.name() == 'POD_RECEIVED'} ? 'text-bg-warning' : 'text-bg-success')))"
+                      th:text="${t.status}"></span>
+            </td>
+            <td><a th:href="@{/trips/{id}(id=${t.id})}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(trips)}">
+            <td colspan="8" class="text-center text-muted">No trips yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

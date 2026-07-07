@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Settlement Detail</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${settlement.driver.name} + ' - ' + ${settlement.periodMonth} + '/' + ${settlement.periodYear}"></h2>
+        <div>
+            <a th:href="@{/salary/settlements/{id}/pdf(id=${settlement.id})}" target="_blank" class="btn btn-outline-primary">Download PDF</a>
+            <a th:href="@{/salary}" class="btn btn-outline-secondary">Back to list</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3"><strong>Base Pay:</strong> <span th:text="${settlement.baseAmount}"></span></div>
+                <div class="col-md-3"><strong>Driver Bhatta:</strong> <span th:text="${settlement.bhattaAmount}"></span></div>
+                <div class="col-md-3"><strong>Advances Deducted:</strong> <span th:text="${settlement.advancesDeducted}"></span></div>
+                <div class="col-md-3"><strong>Other Deductions:</strong> <span th:text="${settlement.otherDeductions}"></span></div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-4"><strong>Net Payable:</strong> <span class="fs-4 fw-bold" th:text="${settlement.netPayable}"></span></div>
+                <div class="col-md-4"><strong>Status:</strong> <span class="badge text-bg-primary" th:text="${settlement.status}"></span></div>
+                <div class="col-md-4" th:if="${settlement.paidDate}">
+                    <strong>Paid:</strong> <span th:text="${settlement.paidDate} + ' via ' + ${settlement.paymentMode}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${settlement.status.name() != 'PAID'}" style="max-width: 500px;">
+        <div class="card-body">
+            <h6 class="card-title">Mark as Paid</h6>
+            <form th:action="@{/salary/settlements/{id}/mark-paid(id=${settlement.id})}" th:object="${markPaidForm}" method="post">
+                <div class="row g-2">
+                    <div class="col-md-6"><input type="date" th:field="*{paidDate}" class="form-control form-control-sm"/></div>
+                    <div class="col-md-6">
+                        <select th:field="*{paymentMode}" class="form-select form-select-sm">
+                            <option th:each="m : ${paymentModes}" th:value="${m}" th:text="${m}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-sm btn-primary w-100">Mark Paid</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

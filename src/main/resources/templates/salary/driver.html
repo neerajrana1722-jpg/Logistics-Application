@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Driver Salary</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${driver.name} + ' - Salary'"></h2>
+        <a th:href="@{/drivers/{id}(id=${driver.id})}" class="btn btn-outline-secondary">Back to Driver</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="card-title">Salary Structure</h6>
+                    <form th:action="@{/salary/drivers/{id}/structure(id=${driver.id})}" th:object="${structureForm}" method="post">
+                        <div class="mb-2">
+                            <label class="form-label">Salary Type</label>
+                            <select th:field="*{salaryType}" class="form-select">
+                                <option th:each="t : ${salaryTypes}" th:value="${t}" th:text="${t}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Fixed Monthly Amount</label>
+                            <input type="number" step="0.01" th:field="*{fixedMonthlyAmount}" class="form-control"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Per Trip Rate</label>
+                            <input type="number" step="0.01" th:field="*{perTripRate}" class="form-control"/>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Per Km Rate</label>
+                            <input type="number" step="0.01" th:field="*{perKmRate}" class="form-control"/>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Structure</button>
+                    </form>
+                </div>
+            </div>
+
+            <h5>Settlement History</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Period</th><th>Net Payable</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${settlements}">
+                    <td th:text="${s.periodMonth} + '/' + ${s.periodYear}"></td>
+                    <td th:text="${s.netPayable}"></td>
+                    <td th:text="${s.status}"></td>
+                    <td><a th:href="@{/salary/settlements/{id}(id=${s.id})}" class="btn btn-sm btn-outline-secondary">View</a></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(settlements)}"><td colspan="4" class="text-muted text-center">No settlements yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-6">
+            <h5>Advance Register</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Date</th><th>Amount</th><th>Reason</th><th>Settled</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${advances}">
+                    <td th:text="${a.advanceDate}"></td>
+                    <td th:text="${a.amount}"></td>
+                    <td th:text="${a.reason}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${a.settled} ? 'text-bg-success' : 'text-bg-warning'"
+                              th:text="${a.settled} ? 'Settled' : 'Pending'"></span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(advances)}"><td colspan="4" class="text-muted text-center">No advances recorded.</td></tr>
+                </tbody>
+            </table>
+
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Record Advance</h6>
+                    <form th:action="@{/salary/drivers/{id}/advances(id=${driver.id})}" th:object="${advanceForm}" method="post">
+                        <div class="row g-2">
+                            <div class="col-md-6"><input type="date" th:field="*{advanceDate}" class="form-control form-control-sm"/></div>
+                            <div class="col-md-6"><input type="number" step="0.01" th:field="*{amount}" placeholder="Amount" class="form-control form-control-sm"/></div>
+                            <div class="col-md-8"><input type="text" th:field="*{reason}" placeholder="Reason (optional)" class="form-control form-control-sm"/></div>
+                            <div class="col-md-4"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: logistics-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-logistics_dev}
+      POSTGRES_USER: ${DB_USERNAME:-logistics}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-logistics}
+    ports:
+      - "5432:5432"
+    volumes:
+      - logistics_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-logistics}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: logistics-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Use "uat" here if you're hitting the app directly on :8080 without the nginx
+      # HTTPS front-end - "prod" marks session cookies Secure, which browsers refuse
+      # to send back over plain HTTP.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-logistics_dev}
+      DB_USERNAME: ${DB_USERNAME:-logistics}
+      DB_PASSWORD: ${DB_PASSWORD:-logistics}
+      UPLOADS_DIR: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - logistics_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 40s
+      retries: 5
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: logistics-nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+
+volumes:
+  logistics_pgdata:
+  logistics_uploads:

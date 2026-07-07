@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Reports</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4">Reports</h2>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Trip Profitability</h5>
+                    <p class="card-text text-muted">Freight, expenses, and P&amp;L per trip.</p>
+                    <a th:href="@{/reports/trip-profitability}" class="btn btn-primary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Vehicle-wise Monthly P&amp;L</h5>
+                    <p class="card-text text-muted">Aggregated profitability per vehicle.</p>
+                    <a th:href="@{/reports/vehicle-pnl}" class="btn btn-primary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Customer Outstanding Aging</h5>
+                    <p class="card-text text-muted">30/60/90-day receivables aging.</p>
+                    <a th:href="@{/reports/customer-aging}" class="btn btn-primary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Diesel Consumption</h5>
+                    <p class="card-text text-muted">Km/litre efficiency per vehicle.</p>
+                    <a th:href="@{/reports/diesel-consumption}" class="btn btn-primary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Driver-wise Trips &amp; Earnings</h5>
+                    <p class="card-text text-muted">Trip counts and freight earnings per driver.</p>
+                    <a th:href="@{/reports/driver-earnings}" class="btn btn-primary btn-sm">Open</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

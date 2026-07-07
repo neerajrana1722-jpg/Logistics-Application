@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Vehicle Form</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4" th:text="${form.id} != null ? 'Edit Vehicle' : 'Add Vehicle'"></h2>
+
+    <form th:action="${form.id} != null ? @{/vehicles/{id}/update(id=${form.id})} : @{/vehicles}"
+          th:object="${form}" method="post" class="bg-white p-4 rounded shadow-sm" style="max-width: 720px;">
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Registration Number</label>
+                <input type="text" th:field="*{registrationNumber}" class="form-control"
+                       th:classappend="${#fields.hasErrors('registrationNumber')} ? 'is-invalid'"/>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('registrationNumber')}" th:errors="*{registrationNumber}"></div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Vehicle Type</label>
+                <select th:field="*{vehicleType}" class="form-select">
+                    <option th:each="t : ${vehicleTypes}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Capacity (tons)</label>
+                <input type="number" step="0.01" th:field="*{capacityTons}" class="form-control"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Model</label>
+                <input type="text" th:field="*{model}" class="form-control"/>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Manufacture Year</label>
+                <input type="number" th:field="*{manufactureYear}" class="form-control"/>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Chassis Number</label>
+                <input type="text" th:field="*{chassisNumber}" class="form-control"/>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Engine Number</label>
+                <input type="text" th:field="*{engineNumber}" class="form-control"/>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Owner Type</label>
+                <select th:field="*{ownerType}" class="form-select">
+                    <option th:each="o : ${ownerTypes}" th:value="${o}" th:text="${o}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Status</label>
+                <select th:field="*{status}" class="form-select">
+                    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Current Location</label>
+                <input type="text" th:field="*{currentLocation}" class="form-control"/>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a th:href="@{/vehicles}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

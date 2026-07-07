@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Driver Detail</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${driver.name}"></h2>
+        <div>
+            <a sec:authorize="hasAnyRole('ADMIN','ACCOUNTANT')" th:href="@{/salary/drivers/{id}(id=${driver.id})}" class="btn btn-outline-info">Salary</a>
+            <a sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/drivers/{id}/edit(id=${driver.id})}" class="btn btn-outline-primary">Edit</a>
+            <a th:href="@{/drivers}" class="btn btn-outline-secondary">Back to list</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="row">
+        <div class="col-md-3 text-center">
+            <img th:if="${driver.photoPath}" th:src="@{'/files/' + ${driver.photoPath}}" class="img-fluid rounded mb-2" alt="Driver photo"/>
+            <div th:unless="${driver.photoPath}" class="bg-light rounded p-5 text-muted">No photo</div>
+        </div>
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4"><strong>Phone:</strong> <span th:text="${driver.phone}"></span></div>
+                        <div class="col-md-4"><strong>Status:</strong> <span th:text="${driver.status}"></span></div>
+                        <div class="col-md-4"><strong>Joining Date:</strong> <span th:text="${driver.joiningDate}"></span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4">
+                            <strong>License:</strong> <span th:text="${driver.licenseNumber}"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>License Expiry:</strong>
+                            <span th:text="${driver.licenseExpiry}"
+                                  th:classappend="${driver.licenseExpiry.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'text-danger fw-bold'"></span>
+                        </div>
+                        <div class="col-md-4"><strong>Aadhaar:</strong> <span th:text="${driver.maskedAadhaar}"></span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-8"><strong>Address:</strong> <span th:text="${driver.address}"></span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-6"><strong>Emergency Contact:</strong> <span th:text="${driver.emergencyContactName}"></span></div>
+                        <div class="col-md-6"><strong>Emergency Phone:</strong> <span th:text="${driver.emergencyContactPhone}"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-7">
+            <h5>Vehicle Assignment History</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Vehicle</th><th>Assigned</th><th>Unassigned</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${assignments}">
+                    <td th:text="${a.vehicle.registrationNumber}"></td>
+                    <td th:text="${a.assignedAt}"></td>
+                    <td th:text="${a.unassignedAt} ?: 'Active'"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(assignments)}"><td colspan="3" class="text-muted text-center">No assignments yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="col-md-5">
+            <h5>Assign Vehicle</h5>
+            <div class="card">
+                <div class="card-body">
+                    <form th:action="@{/drivers/{id}/assign(id=${driver.id})}" method="post" class="d-flex gap-2">
+                        <select name="vehicleId" class="form-select form-select-sm">
+                            <option th:each="v : ${vehicles}" th:value="${v.id}" th:text="${v.registrationNumber}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary text-nowrap">Assign</button>
+                    </form>
+                    <form th:action="@{/drivers/{id}/unassign(id=${driver.id})}" method="post" class="mt-2">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Unassign Current Vehicle</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

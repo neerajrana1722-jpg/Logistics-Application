@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Customer Detail</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${customer.name}"></h2>
+        <div>
+            <a sec:authorize="hasAnyRole('ADMIN','MANAGER','ACCOUNTANT')" th:href="@{/invoices/ledger/{id}(id=${customer.id})}" class="btn btn-outline-info">Ledger</a>
+            <a sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/customers/{id}/edit(id=${customer.id})}" class="btn btn-outline-primary">Edit</a>
+            <a th:href="@{/customers}" class="btn btn-outline-secondary">Back to list</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4"><strong>GSTIN:</strong> <span th:text="${customer.gstin}"></span></div>
+                <div class="col-md-4"><strong>State:</strong> <span th:text="${customer.state != null ? customer.state.stateName : ''}"></span></div>
+                <div class="col-md-4"><strong>Credit Period:</strong> <span th:text="${customer.creditPeriodDays} + ' days'"></span></div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-4"><strong>Contact Person:</strong> <span th:text="${customer.contactPerson}"></span></div>
+                <div class="col-md-4"><strong>Contact Phone:</strong> <span th:text="${customer.contactPhone}"></span></div>
+                <div class="col-md-4"><strong>RCM Applicable:</strong> <span th:text="${customer.rcmApplicable ? 'Yes' : 'No'}"></span></div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12"><strong>Address:</strong> <span th:text="${customer.address}"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <h5>Route Rate Master</h5>
+    <table class="table table-sm bg-white">
+        <thead><tr><th>Source</th><th>Destination</th><th>Rate</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rates}">
+            <td th:text="${r.source}"></td>
+            <td th:text="${r.destination}"></td>
+            <td th:text="${r.rateAmount}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rates)}"><td colspan="3" class="text-muted text-center">No rates configured.</td></tr>
+        </tbody>
+    </table>
+
+    <div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="card" style="max-width: 600px;">
+        <div class="card-body">
+            <h6 class="card-title">Add / Update Rate</h6>
+            <form th:action="@{/customers/{id}/rates(id=${customer.id})}" th:object="${rateForm}" method="post">
+                <div class="row g-2">
+                    <div class="col-md-4"><input type="text" th:field="*{source}" placeholder="Source" class="form-control form-control-sm"/></div>
+                    <div class="col-md-4"><input type="text" th:field="*{destination}" placeholder="Destination" class="form-control form-control-sm"/></div>
+                    <div class="col-md-3"><input type="number" step="0.01" th:field="*{rateAmount}" placeholder="Rate" class="form-control form-control-sm"/></div>
+                    <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Save</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Dashboard</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4">Dashboard</h2>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card text-bg-primary">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Vehicles On Trip</h6>
+                    <p class="card-text fs-3 mb-0" th:text="${vehiclesOnTrip}">&mdash;</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-success">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Vehicles Available</h6>
+                    <p class="card-text fs-3 mb-0" th:text="${vehiclesAvailable}">&mdash;</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-info">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Trips Today</h6>
+                    <p class="card-text fs-3 mb-0" th:text="${tripsToday}">&mdash;</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-bg-warning">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Pending PODs</h6>
+                    <p class="card-text fs-3 mb-0" th:text="${pendingPods}">&mdash;</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-4">
+            <div class="card text-bg-danger">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2">Outstanding Receivables</h6>
+                    <p class="card-text fs-3 mb-0" th:text="${outstandingReceivables}">&mdash;</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-md-6">
+            <h5>Vehicle Document Expiry Alerts</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Vehicle</th><th>Document</th><th>Expiry</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${expiringDocuments}"
+                    th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), d.expiryDate)}">
+                    <td><a th:href="@{/vehicles/{id}(id=${d.vehicle.id})}" th:text="${d.vehicle.registrationNumber}"></a></td>
+                    <td th:text="${d.documentType}"></td>
+                    <td th:text="${d.expiryDate}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${daysLeft < 0} ? 'text-bg-danger' : (${daysLeft <= 7} ? 'text-bg-danger' : (${daysLeft <= 15} ? 'text-bg-warning' : 'text-bg-secondary'))"
+                              th:text="${daysLeft < 0} ? 'Expired' : (daysLeft + 'd left')">
+                        </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(expiringDocuments)}"><td colspan="4" class="text-muted text-center">Nothing expiring in the next 30 days.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-6">
+            <h5>Driver License Expiry Alerts</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Driver</th><th>License No.</th><th>Expiry</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${expiringLicenses}"
+                    th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), d.licenseExpiry)}">
+                    <td><a th:href="@{/drivers/{id}(id=${d.id})}" th:text="${d.name}"></a></td>
+                    <td th:text="${d.licenseNumber}"></td>
+                    <td th:text="${d.licenseExpiry}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${daysLeft < 0} ? 'text-bg-danger' : (${daysLeft <= 7} ? 'text-bg-danger' : (${daysLeft <= 15} ? 'text-bg-warning' : 'text-bg-secondary'))"
+                              th:text="${daysLeft < 0} ? 'Expired' : (daysLeft + 'd left')">
+                        </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(expiringLicenses)}"><td colspan="4" class="text-muted text-center">Nothing expiring in the next 30 days.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="alert alert-secondary mt-3">
+        <a th:href="@{/reports}">View full reports &amp; exports &rarr;</a>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

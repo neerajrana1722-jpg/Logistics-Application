@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Vehicle Detail</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${vehicle.registrationNumber}"></h2>
+        <div>
+            <a sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/vehicles/{id}/edit(id=${vehicle.id})}" class="btn btn-outline-primary">Edit</a>
+            <a th:href="@{/vehicles}" class="btn btn-outline-secondary">Back to list</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3"><strong>Type:</strong> <span th:text="${vehicle.vehicleType}"></span></div>
+                <div class="col-md-3"><strong>Owner:</strong> <span th:text="${vehicle.ownerType}"></span></div>
+                <div class="col-md-3"><strong>Capacity:</strong> <span th:text="${vehicle.capacityTons}"></span> t</div>
+                <div class="col-md-3"><strong>Status:</strong> <span th:text="${vehicle.status}"></span></div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-3"><strong>Model:</strong> <span th:text="${vehicle.model}"></span></div>
+                <div class="col-md-3"><strong>Year:</strong> <span th:text="${vehicle.manufactureYear}"></span></div>
+                <div class="col-md-3"><strong>Chassis:</strong> <span th:text="${vehicle.chassisNumber}"></span></div>
+                <div class="col-md-3"><strong>Engine:</strong> <span th:text="${vehicle.engineNumber}"></span></div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-6"><strong>Current Location:</strong> <span th:text="${vehicle.currentLocation}"></span></div>
+                <div class="col-md-6"><strong>Last Updated:</strong> <span th:text="${vehicle.lastLocationAt}"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <h5>Documents</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Type</th><th>Number</th><th>Expiry</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="d : ${documents}">
+                    <td th:text="${d.documentType}"></td>
+                    <td th:text="${d.documentNumber}"></td>
+                    <td th:text="${d.expiryDate}"></td>
+                    <td>
+                        <span class="badge"
+                              th:with="daysLeft=${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), d.expiryDate)}"
+                              th:classappend="${daysLeft < 0} ? 'text-bg-danger' : (${daysLeft <= 30} ? 'text-bg-warning' : 'text-bg-success')"
+                              th:text="${daysLeft < 0} ? 'Expired' : (${daysLeft <= 30} ? ('Expiring in ' + daysLeft + 'd') : 'Valid')">
+                        </span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(documents)}"><td colspan="4" class="text-muted text-center">No documents recorded.</td></tr>
+                </tbody>
+            </table>
+
+            <div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Add / Update Document</h6>
+                    <form th:action="@{/vehicles/{id}/documents(id=${vehicle.id})}" th:object="${documentForm}" method="post" enctype="multipart/form-data">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <select th:field="*{documentType}" class="form-select form-select-sm">
+                                    <option th:each="t : ${documentTypes}" th:value="${t}" th:text="${t}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" th:field="*{documentNumber}" placeholder="Document number" class="form-control form-control-sm"/>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="date" th:field="*{expiryDate}" class="form-control form-control-sm"/>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="file" th:field="*{file}" class="form-control form-control-sm"/>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-sm btn-primary w-100">Save Document</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <h5>Maintenance Log</h5>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Date</th><th>Odometer</th><th>Cost</th><th>Workshop</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${maintenanceLogs}">
+                    <td th:text="${m.serviceDate}"></td>
+                    <td th:text="${m.odometerReading}"></td>
+                    <td th:text="${m.cost}"></td>
+                    <td th:text="${m.workshop}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(maintenanceLogs)}"><td colspan="4" class="text-muted text-center">No maintenance entries.</td></tr>
+                </tbody>
+            </table>
+
+            <div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="card">
+                <div class="card-body">
+                    <h6 class="card-title">Add Maintenance Entry</h6>
+                    <form th:action="@{/vehicles/{id}/maintenance(id=${vehicle.id})}" th:object="${maintenanceForm}" method="post">
+                        <div class="row g-2">
+                            <div class="col-6"><input type="date" th:field="*{serviceDate}" class="form-control form-control-sm" placeholder="Service date"/></div>
+                            <div class="col-6"><input type="number" th:field="*{odometerReading}" class="form-control form-control-sm" placeholder="Odometer"/></div>
+                            <div class="col-6"><input type="number" step="0.01" th:field="*{cost}" class="form-control form-control-sm" placeholder="Cost"/></div>
+                            <div class="col-6"><input type="date" th:field="*{nextServiceDue}" class="form-control form-control-sm" placeholder="Next due"/></div>
+                            <div class="col-12"><input type="text" th:field="*{workshop}" class="form-control form-control-sm" placeholder="Workshop"/></div>
+                            <div class="col-12"><textarea th:field="*{notes}" class="form-control form-control-sm" placeholder="Notes"></textarea></div>
+                            <div class="col-12"><button type="submit" class="btn btn-sm btn-primary w-100">Add Entry</button></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

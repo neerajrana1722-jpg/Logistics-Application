@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Drivers</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Drivers</h2>
+        <a sec:authorize="hasAnyRole('ADMIN','MANAGER')" th:href="@{/drivers/new}" class="btn btn-primary">+ Add Driver</a>
+    </div>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <table class="table table-striped table-hover bg-white">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>License No.</th>
+            <th>License Expiry</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d : ${drivers}">
+            <td th:text="${d.name}"></td>
+            <td th:text="${d.phone}"></td>
+            <td th:text="${d.licenseNumber}"></td>
+            <td>
+                <span th:text="${d.licenseExpiry}"
+                      th:classappend="${d.licenseExpiry.isBefore(T(java.time.LocalDate).now().plusDays(30))} ? 'text-danger fw-bold'"></span>
+            </td>
+            <td>
+                <span class="badge"
+                      th:classappend="${d.status.name() == 'AVAILABLE'} ? 'text-bg-success' : (${d.status.name() == 'ON_TRIP'} ? 'text-bg-info' : (${d.status.name() == 'ON_LEAVE'} ? 'text-bg-warning' : 'text-bg-secondary'))"
+                      th:text="${d.status}"></span>
+            </td>
+            <td><a th:href="@{/drivers/{id}(id=${d.id})}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(drivers)}">
+            <td colspan="6" class="text-center text-muted">No drivers yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

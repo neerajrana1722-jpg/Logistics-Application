@@ -1,0 +1,8 @@
+target/
+uploads/
+*.log
+.idea/
+*.iml
+.DS_Store
+.env
+nginx/certs/*.pem

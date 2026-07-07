@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Vehicle P&amp;L</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Vehicle-wise Monthly P&amp;L</h2>
+        <a th:href="@{/reports}" class="btn btn-outline-secondary">All Reports</a>
+    </div>
+
+    <form method="get" th:action="@{/reports/vehicle-pnl}" class="d-flex gap-2 align-items-end mb-3">
+        <div><label class="form-label">Start</label><input type="date" name="start" th:value="${start}" class="form-control"/></div>
+        <div><label class="form-label">End</label><input type="date" name="end" th:value="${end}" class="form-control"/></div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a th:href="@{/reports/vehicle-pnl/export/excel(start=${start},end=${end})}" class="btn btn-outline-success">Excel</a>
+        <a th:href="@{/reports/vehicle-pnl/export/pdf(start=${start},end=${end})}" target="_blank" class="btn btn-outline-danger">PDF</a>
+    </form>
+
+    <table class="table table-striped table-sm bg-white">
+        <thead><tr><th>Vehicle</th><th>Trips</th><th>Total Freight</th><th>Total Expenses</th><th>Total P&amp;L</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+            <td th:text="${r.registrationNumber}"></td>
+            <td th:text="${r.tripCount}"></td>
+            <td th:text="${r.totalFreight}"></td>
+            <td th:text="${r.totalExpenses}"></td>
+            <td th:text="${r.totalPnl}" th:classappend="${r.totalPnl.signum()} < 0 ? 'text-danger fw-bold' : 'text-success fw-bold'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="5" class="text-center text-muted">No closed trips in this range.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

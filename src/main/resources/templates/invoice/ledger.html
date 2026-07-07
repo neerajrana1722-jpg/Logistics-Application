@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>Customer Ledger</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 th:text="${customer.name} + ' - Ledger'"></h2>
+        <a th:href="@{/customers/{id}(id=${customer.id})}" class="btn btn-outline-secondary">Back to Customer</a>
+    </div>
+
+    <div class="card mb-3" style="max-width: 300px;">
+        <div class="card-body">
+            <h6 class="card-subtitle mb-2 text-muted">Total Outstanding</h6>
+            <p class="fs-3 mb-0" th:text="${totalOutstanding}"></p>
+        </div>
+    </div>
+
+    <table class="table table-striped table-hover bg-white">
+        <thead>
+        <tr>
+            <th>Invoice No.</th>
+            <th>Date</th>
+            <th>Due Date</th>
+            <th>Total</th>
+            <th>Outstanding</th>
+            <th>Days Overdue</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+            <td th:text="${row.invoice.invoiceNumber}"></td>
+            <td th:text="${row.invoice.invoiceDate}"></td>
+            <td th:text="${row.invoice.dueDate}"></td>
+            <td th:text="${row.invoice.totalAmount}"></td>
+            <td th:text="${row.outstanding}"></td>
+            <td>
+                <span th:if="${row.daysOverdue > 0}" class="text-danger fw-bold" th:text="${row.daysOverdue}"></span>
+                <span th:if="${row.daysOverdue == 0}">-</span>
+            </td>
+            <td th:text="${row.invoice.status}"></td>
+            <td><a th:href="@{/invoices/{id}(id=${row.invoice.id})}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}">
+            <td colspan="8" class="text-center text-muted">No invoices for this customer yet.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>

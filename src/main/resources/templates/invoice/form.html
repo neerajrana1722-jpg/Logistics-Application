@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/fragments :: head}">
+    <title>New Invoice</title>
+</head>
+<body>
+<nav th:replace="~{layout/fragments :: navbar}"></nav>
+
+<div class="container">
+    <h2 class="mb-4">New Invoice</h2>
+
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+    <form method="get" th:action="@{/invoices/new}" class="bg-white p-3 rounded shadow-sm mb-3" style="max-width: 500px;">
+        <label class="form-label">Customer</label>
+        <select name="customerId" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select Customer --</option>
+            <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${form.customerId != null and form.customerId == c.id}"></option>
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary mt-2">Load Trips</button></noscript>
+    </form>
+
+    <form th:if="${billableTrips != null}" th:action="@{/invoices}" th:object="${form}" method="post"
+          class="bg-white p-4 rounded shadow-sm">
+        <input type="hidden" th:field="*{customerId}"/>
+
+        <div class="mb-3">
+            <label class="form-label">Invoice Date</label>
+            <input type="date" th:field="*{invoiceDate}" class="form-control" style="max-width: 200px;"/>
+        </div>
+
+        <div th:if="${#fields.hasErrors('tripIds')}" class="alert alert-danger" th:errors="*{tripIds}"></div>
+
+        <h6>Select Closed, Uninvoiced Trips</h6>
+        <table class="table table-sm">
+            <thead><tr><th></th><th>LR No.</th><th>Route</th><th>Weight</th><th>Freight</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${billableTrips}">
+                <td><input type="checkbox" th:field="*{tripIds}" th:value="${t.id}"/></td>
+                <td th:text="${t.lrNumber}"></td>
+                <td th:text="${t.source + ' -> ' + t.destination}"></td>
+                <td th:text="${t.weightTons}"></td>
+                <td th:text="${t.freightAmount}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(billableTrips)}">
+                <td colspan="5" class="text-center text-muted">No billable trips for this customer (must be Closed and not already invoiced).</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-primary" th:disabled="${#lists.isEmpty(billableTrips)}">Generate Invoice</button>
+        <a th:href="@{/invoices}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+
+<footer th:replace="~{layout/fragments :: footer}"></footer>
+</body>
+</html>
